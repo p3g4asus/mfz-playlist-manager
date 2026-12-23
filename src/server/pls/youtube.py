@@ -302,6 +302,7 @@ class MessageProcessor(RefreshMessageProcessor):
                     set, ordered, filters, title = sets[setidx]
                     setidx += 1
                     startFrom = 1
+                    n_items_old = 0
                     while startFrom:
                         ydl_opts['playliststart'] = startFrom
                         ydl_opts['playlistend'] = startFrom + 99
@@ -565,12 +566,15 @@ class MessageProcessor(RefreshMessageProcessor):
                                                                     img=video['thumbnail'],
                                                                     playlisti=componentdict[set].playlisti
                                                                 )
+                                                                n_items_old = 0
                                                                 programs[video['id']] = pr
                                                                 _LOGGER.debug("Added [%s] = %s" % (pr.uid, str(pr)))
                                                                 self.record_status(sta, f'\U00002795 Added {video.get("title")} [{datepub}]', 'ss')
                                                     elif ordered:
-                                                        startFrom = 0
-                                                        break
+                                                        n_items_old += 1
+                                                        if n_items_old >= 5:
+                                                            startFrom = 0
+                                                            break
                                                 except Exception as ex:
                                                     self.record_status(sta, f'\U000026A0 Error 0: {repr(ex)}', 'ss')
                                                     _LOGGER.error(f'YTDLPM0 {traceback.format_exc()}')
