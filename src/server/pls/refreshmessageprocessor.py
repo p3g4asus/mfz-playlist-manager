@@ -302,6 +302,7 @@ class RefreshMessageProcessor(AbstractMessageProcessor):
                     else:
                         _LOGGER.warning('Refresh OK but no new video')
                     try:
+                        await db.close_session()
                         dateto = min(dateto, int(datetime.now().timestamp() * 1000))
                         await x.cleanItems(db, dateto - 86400 * 120000, commit=False)
                         _LOGGER.debug(f"BTDB PL={x} Items: {x.items}")
